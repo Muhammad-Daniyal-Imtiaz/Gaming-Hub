@@ -1,26 +1,353 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: oklch(0.08 0.02 260);
+  --foreground: oklch(0.98 0.01 260);
+  --card: oklch(0.12 0.02 260);
+  --card-foreground: oklch(0.98 0.01 260);
+  --popover: oklch(0.1 0.02 260);
+  --popover-foreground: oklch(0.98 0.01 260);
+  --primary: oklch(0.65 0.28 290);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.18 0.02 260);
+  --secondary-foreground: oklch(0.95 0.01 260);
+  --muted: oklch(0.16 0.02 260);
+  --muted-foreground: oklch(0.65 0.02 260);
+  --accent: oklch(0.6 0.22 320);
+  --accent-foreground: oklch(1 0 0);
+  --destructive: oklch(0.55 0.22 25);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.24 0.02 260);
+  --input: oklch(0.16 0.02 260);
+  --ring: oklch(0.65 0.28 290);
+
+  /* Game Colors */
+  --game-cs2: #ff6b00;
+  --game-valorant: #fa4454;
+  --game-pubg: #f7b500;
+  --game-warzone: #2a9fd6;
+  --game-fortnite: #8a2be2;
+  --game-apex: #dc143c;
+  --game-tekken: #ffd700;
+  --game-lol: #0ac8b9;
+  --game-dota2: #af2e24;
+  --game-rocketleague: #00a8e8;
+  --game-fifa: #00ce7c;
+  --game-cricket: #1e90ff;
+  --game-football: #32cd32;
+  --game-tabletennis: #ff6347;
+  /* Adding new physical sports game colors */
+  --game-basketball: #ff8c00;
+  --game-badminton: #00ced1;
+  --game-volleyball: #ffd700;
+  --game-tennis: #adff2f;
+  --game-boxing: #dc143c;
+  --game-swimming: #1e90ff;
+  --game-chess: #8b4513;
+
+  /* Charts */
+  --chart-1: oklch(0.65 0.28 290);
+  --chart-2: oklch(0.7 0.2 45);
+  --chart-3: oklch(0.65 0.22 15);
+  --chart-4: oklch(0.65 0.15 220);
+  --chart-5: oklch(0.8 0.18 85);
+
+  --radius: 0.75rem;
+  --sidebar: oklch(0.1 0.02 260);
+  --sidebar-foreground: oklch(0.98 0.01 260);
+  --sidebar-primary: oklch(0.65 0.28 290);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.18 0.02 260);
+  --sidebar-accent-foreground: oklch(0.98 0.01 260);
+  --sidebar-border: oklch(0.24 0.02 260);
+  --sidebar-ring: oklch(0.65 0.28 290);
 }
 
 @theme inline {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-game-cs2: var(--game-cs2);
+  --color-game-valorant: var(--game-valorant);
+  --color-game-pubg: var(--game-pubg);
+  --color-game-warzone: var(--game-warzone);
+  --color-game-fortnite: var(--game-fortnite);
+  --color-game-apex: var(--game-apex);
+  --color-game-tekken: var(--game-tekken);
+  --color-game-lol: var(--game-lol);
+  --color-game-dota2: var(--game-dota2);
+  --color-game-rocketleague: var(--game-rocketleague);
+  --color-game-fifa: var(--game-fifa);
+  --color-game-cricket: var(--game-cricket);
+  --color-game-football: var(--game-football);
+  --color-game-tabletennis: var(--game-tabletennis);
+  /* Adding new physical sports color variables */
+  --color-game-basketball: var(--game-basketball);
+  --color-game-badminton: var(--game-badminton);
+  --color-game-volleyball: var(--game-volleyball);
+  --color-game-tennis: var(--game-tennis);
+  --color-game-boxing: var(--game-boxing);
+  --color-game-swimming: var(--game-swimming);
+  --color-game-chess: var(--game-chess);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
   }
 }
 
-body {
+/* Custom Animations */
+@keyframes pulse-glow {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+@keyframes neon-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 5px currentColor, 0 0 10px currentColor, 0 0 15px currentColor;
+  }
+  50% {
+    box-shadow: 0 0 10px currentColor, 0 0 20px currentColor, 0 0 30px currentColor;
+  }
+}
+
+@keyframes gradient-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}
+
+.animate-neon-pulse {
+  animation: neon-pulse 2s ease-in-out infinite;
+}
+
+/* Game Glow Effects */
+.glow-cs2 {
+  box-shadow: 0 0 30px #ff6b00, 0 0 60px #ff6b0040;
+}
+.glow-valorant {
+  box-shadow: 0 0 30px #fa4454, 0 0 60px #fa445440;
+}
+.glow-pubg {
+  box-shadow: 0 0 30px #f7b500, 0 0 60px #f7b50040;
+}
+.glow-warzone {
+  box-shadow: 0 0 30px #2a9fd6, 0 0 60px #2a9fd640;
+}
+.glow-fortnite {
+  box-shadow: 0 0 30px #8a2be2, 0 0 60px #8a2be240;
+}
+.glow-apex {
+  box-shadow: 0 0 30px #dc143c, 0 0 60px #dc143c40;
+}
+.glow-tekken {
+  box-shadow: 0 0 30px #ffd700, 0 0 60px #ffd70040;
+}
+.glow-lol {
+  box-shadow: 0 0 30px #0ac8b9, 0 0 60px #0ac8b940;
+}
+.glow-dota2 {
+  box-shadow: 0 0 30px #af2e24, 0 0 60px #af2e2440;
+}
+.glow-rocketleague {
+  box-shadow: 0 0 30px #00a8e8, 0 0 60px #00a8e840;
+}
+.glow-fifa {
+  box-shadow: 0 0 30px #00ce7c, 0 0 60px #00ce7c40;
+}
+.glow-cricket {
+  box-shadow: 0 0 30px #1e90ff, 0 0 60px #1e90ff40;
+}
+.glow-football {
+  box-shadow: 0 0 30px #32cd32, 0 0 60px #32cd3240;
+}
+.glow-tabletennis {
+  box-shadow: 0 0 30px #ff6347, 0 0 60px #ff634740;
+}
+/* Adding glow effects for new physical sports */
+.glow-basketball {
+  box-shadow: 0 0 30px #ff8c00, 0 0 60px #ff8c0040;
+}
+.glow-badminton {
+  box-shadow: 0 0 30px #00ced1, 0 0 60px #00ced140;
+}
+.glow-volleyball {
+  box-shadow: 0 0 30px #ffd700, 0 0 60px #ffd70040;
+}
+.glow-tennis {
+  box-shadow: 0 0 30px #adff2f, 0 0 60px #adff2f40;
+}
+.glow-boxing {
+  box-shadow: 0 0 30px #dc143c, 0 0 60px #dc143c40;
+}
+.glow-swimming {
+  box-shadow: 0 0 30px #1e90ff, 0 0 60px #1e90ff40;
+}
+.glow-chess {
+  box-shadow: 0 0 30px #8b4513, 0 0 60px #8b451340;
+}
+
+.hover-glow-cs2:hover {
+  box-shadow: 0 0 40px #ff6b00, 0 0 80px #ff6b0060;
+}
+.hover-glow-valorant:hover {
+  box-shadow: 0 0 40px #fa4454, 0 0 80px #fa445460;
+}
+.hover-glow-pubg:hover {
+  box-shadow: 0 0 40px #f7b500, 0 0 80px #f7b50060;
+}
+.hover-glow-warzone:hover {
+  box-shadow: 0 0 40px #2a9fd6, 0 0 80px #2a9fd660;
+}
+.hover-glow-fortnite:hover {
+  box-shadow: 0 0 40px #8a2be2, 0 0 80px #8a2be260;
+}
+.hover-glow-apex:hover {
+  box-shadow: 0 0 40px #dc143c, 0 0 80px #dc143c60;
+}
+.hover-glow-tekken:hover {
+  box-shadow: 0 0 40px #ffd700, 0 0 80px #ffd70060;
+}
+.hover-glow-lol:hover {
+  box-shadow: 0 0 40px #0ac8b9, 0 0 80px #0ac8b960;
+}
+.hover-glow-dota2:hover {
+  box-shadow: 0 0 40px #af2e24, 0 0 80px #af2e2460;
+}
+.hover-glow-rocketleague:hover {
+  box-shadow: 0 0 40px #00a8e8, 0 0 80px #00a8e860;
+}
+.hover-glow-fifa:hover {
+  box-shadow: 0 0 40px #00ce7c, 0 0 80px #00ce7c60;
+}
+.hover-glow-cricket:hover {
+  box-shadow: 0 0 40px #1e90ff, 0 0 80px #1e90ff60;
+}
+.hover-glow-football:hover {
+  box-shadow: 0 0 40px #32cd32, 0 0 80px #32cd3260;
+}
+.hover-glow-tabletennis:hover {
+  box-shadow: 0 0 40px #ff6347, 0 0 80px #ff634760;
+}
+/* Adding hover glow effects for new physical sports */
+.hover-glow-basketball:hover {
+  box-shadow: 0 0 40px #ff8c00, 0 0 80px #ff8c0060;
+}
+.hover-glow-badminton:hover {
+  box-shadow: 0 0 40px #00ced1, 0 0 80px #00ced160;
+}
+.hover-glow-volleyball:hover {
+  box-shadow: 0 0 40px #ffd700, 0 0 80px #ffd70060;
+}
+.hover-glow-tennis:hover {
+  box-shadow: 0 0 40px #adff2f, 0 0 80px #adff2f60;
+}
+.hover-glow-boxing:hover {
+  box-shadow: 0 0 40px #dc143c, 0 0 80px #dc143c60;
+}
+.hover-glow-swimming:hover {
+  box-shadow: 0 0 40px #1e90ff, 0 0 80px #1e90ff60;
+}
+.hover-glow-chess:hover {
+  box-shadow: 0 0 40px #8b4513, 0 0 80px #8b451360;
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
   background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary);
 }
