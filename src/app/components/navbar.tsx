@@ -1,120 +1,112 @@
 "use client"
 
 import { useState } from "react"
+import { motion, AnimatePresence } from "framer-motion"
+import { Search, Menu, X, Globe, User } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { RoleSwitcher } from "@/app/components/dashboard/role-switcher"
+import { NotificationCenter } from "@/app/components/notifications/notification-center"
 
 interface NavbarProps {
   activeSection: string
-  setActiveSection: (section: "coach" | "team" | "skins" | "events") => void
+  setActiveSection: (section: string) => void
+  isMobileMenuOpen: boolean
+  setIsMobileMenuOpen: (open: boolean) => void
 }
 
-export function Navbar({ activeSection, setActiveSection }: NavbarProps) {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+export function Navbar({ activeSection, setActiveSection, isMobileMenuOpen, setIsMobileMenuOpen }: NavbarProps) {
+  const [isSearchFocused, setIsSearchFocused] = useState(false)
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-xl border-b border-border">
-      <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between h-16">
+    <motion.nav
+      initial={{ y: -100 }}
+      animate={{ y: 0 }}
+      className="fixed top-0 left-0 right-0 z-50 h-16 bg-background/80 backdrop-blur-xl border-b border-border shadow-sm"
+    >
+      <div className="h-full max-w-[1920px] mx-auto px-4 lg:px-6 flex items-center justify-between gap-4">
+
+        {/* Left: Logo & Search */}
+        <div className="flex items-center gap-6 lg:gap-8 flex-1">
           {/* Logo */}
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center">
-              <span className="text-xl font-bold text-primary-foreground">G</span>
-            </div>
-            <div>
-              <h1 className="font-bold text-lg text-foreground">GamerConnect</h1>
-              <p className="text-xs text-muted-foreground">Hub</p>
-            </div>
-          </div>
-
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-6">
-            {[
-              { id: "coach", label: "Coaches" },
-              { id: "team", label: "Teams" },
-              { id: "skins", label: "Skins" },
-              { id: "events", label: "Events" },
-            ].map((item) => (
-              <button
-                key={item.id}
-                onClick={() => setActiveSection(item.id as typeof activeSection)}
-                className={`text-sm font-medium transition-colors ${
-                  activeSection === item.id ? "text-primary" : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Right Section */}
-          <div className="flex items-center gap-4">
-            {/* Online Indicator */}
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-secondary rounded-full">
-              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-              <span className="text-xs text-foreground">2,847 Online</span>
-            </div>
-
-            {/* Notifications */}
-            <button className="relative p-2 rounded-lg hover:bg-secondary transition-colors">
-              <svg className="w-5 h-5 text-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-                />
-              </svg>
-              <span className="absolute -top-1 -right-1 w-4 h-4 bg-destructive text-destructive-foreground text-xs rounded-full flex items-center justify-center">
-                3
-              </span>
-            </button>
-
-            {/* User Avatar */}
-            <Button variant="ghost" className="p-0">
-              <div className="w-9 h-9 rounded-full bg-primary/20 border-2 border-primary flex items-center justify-center">
-                <span className="text-sm font-bold text-primary">JD</span>
-              </div>
-            </Button>
-
-            {/* Mobile Menu Button */}
-            <button
-              className="md:hidden p-2 rounded-lg hover:bg-secondary"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          <div className="flex items-center gap-3 shrink-0">
+            <motion.div
+              whileHover={{ rotate: 10, scale: 1.1 }}
+              className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center shadow-lg shadow-primary/20"
             >
-              <svg className="w-5 h-5 text-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-            </button>
+              <span className="text-xl font-bold text-white">G</span>
+            </motion.div>
+            <div className="hidden lg:block">
+              <h1 className="font-bold text-lg leading-none tracking-tight">GamerConnect</h1>
+              <p className="text-[10px] text-muted-foreground font-medium tracking-widest uppercase">Premium Hub</p>
+            </div>
+          </div>
+
+          {/* Search Bar */}
+          <div className={`hidden md:flex relative transition-all duration-300 ${isSearchFocused ? 'flex-[0.6]' : 'w-64'}`}>
+            <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 transition-colors ${isSearchFocused ? 'text-primary' : 'text-muted-foreground'}`} />
+            <input
+              type="text"
+              placeholder="Search players, coaches, skins..."
+              className="w-full h-10 bg-secondary/50 border border-border rounded-xl pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all placeholder:text-muted-foreground/50"
+              onFocus={() => setIsSearchFocused(true)}
+              onBlur={() => setIsSearchFocused(false)}
+            />
+            <AnimatePresence>
+              {isSearchFocused && (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  className="absolute top-full left-0 right-0 mt-2 p-2 bg-popover/90 backdrop-blur-xl border border-border rounded-xl shadow-2xl"
+                >
+                  <div className="text-xs font-semibold text-muted-foreground px-2 py-1">SUGGESTED</div>
+                  {["s1mple config", "AWP Dragon Lore", "Team Vitality"].map(term => (
+                    <button key={term} className="w-full text-left px-2 py-1.5 text-sm hover:bg-secondary rounded-lg transition-colors">
+                      {term}
+                    </button>
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
 
-        {/* Mobile Menu */}
-        {isMobileMenuOpen && (
-          <div className="md:hidden py-4 border-t border-border">
-            {[
-              { id: "coach", label: "Coaches" },
-              { id: "team", label: "Teams" },
-              { id: "skins", label: "Skins" },
-              { id: "events", label: "Events" },
-            ].map((item) => (
-              <button
-                key={item.id}
-                onClick={() => {
-                  setActiveSection(item.id as typeof activeSection)
-                  setIsMobileMenuOpen(false)
-                }}
-                className={`block w-full text-left px-4 py-2 text-sm font-medium transition-colors ${
-                  activeSection === item.id
-                    ? "text-primary bg-primary/10"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
+        {/* Center: Mobile Logo (visible only on small screens) */}
+        <div className="md:hidden absolute left-1/2 top-1/2 -translate-x-1/2">
+          <span className="font-bold text-lg">HUB</span>
+        </div>
+
+        {/* Right: Actions */}
+        <div className="flex items-center gap-3 sm:gap-4">
+
+          <div className="hidden md:block">
+            <RoleSwitcher />
           </div>
-        )}
+
+          <div className="w-px h-8 bg-border hidden sm:block" />
+
+          <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-secondary/50 border border-border/50 rounded-full">
+            <Globe size={14} className="text-muted-foreground" />
+            <span className="text-xs font-medium tabular-nums">EN</span>
+          </div>
+
+          <NotificationCenter />
+
+          <Button variant="ghost" className="p-0 rounded-full w-10 h-10 border border-border/50 overflow-hidden hover:ring-2 hover:ring-primary/20 transition-all">
+            <div className="w-full h-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center">
+              <User className="text-white w-5 h-5" />
+            </div>
+          </Button>
+
+          {/* Mobile Menu Toggle */}
+          <button
+            className="md:hidden p-2 hover:bg-secondary rounded-lg transition-colors"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          >
+            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
       </div>
-    </nav>
+    </motion.nav>
   )
 }

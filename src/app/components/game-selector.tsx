@@ -2,7 +2,9 @@
 
 import Image from "next/image"
 import type { GameType } from "@/app/page"
-import { useState } from "react"
+import { useState, useRef } from "react"
+import { motion, useMotionValue, useTransform, useSpring } from "framer-motion"
+import { Gamepad2, Users, Trophy } from "lucide-react"
 
 interface Game {
   id: GameType
@@ -233,121 +235,152 @@ interface GameSelectorProps {
   onSelectGame: (game: GameType) => void
 }
 
-export function GameSelector({ selectedGame, onSelectGame }: GameSelectorProps) {
-  const [categoryFilter, setCategoryFilter] = useState<"all" | "shooter" | "fighting" | "sports" | "moba" | "physical">(
-    "all",
+function TiltCard({ game, isSelected, onClick }: { game: Game, isSelected: boolean, onClick: () => void }) {
+  const ref = useRef<HTMLDivElement>(null)
+
+  const x = useMotionValue(0)
+  const y = useMotionValue(0)
+
+  const mouseXSpring = useSpring(x)
+  const mouseYSpring = useSpring(y)
+
+  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["17.5deg", "-17.5deg"])
+  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-17.5deg", "17.5deg"])
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!ref.current) return
+
+    const rect = ref.current.getBoundingClientRect()
+
+    const width = rect.width
+    const height = rect.height
+
+    const mouseX = e.clientX - rect.left
+    const mouseY = e.clientY - rect.top
+
+    const xPct = mouseX / width - 0.5
+    const yPct = mouseY / height - 0.5
+
+    x.set(xPct)
+    y.set(yPct)
+  }
+
+  const handleMouseLeave = () => {
+    x.set(0)
+    y.set(0)
+  }
+
+  return (
+    <motion.div
+      ref={ref}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      onClick={onClick}
+      style={{
+        rotateY,
+        rotateX,
+        transformStyle: "preserve-3d",
+      }}
+      initial={{ scale: 1 }}
+      animate={{ scale: isSelected ? 1.1 : 1 }}
+      transition={{ type: "spring", stiffness: 300 }}
+      className={`relative w-full aspect-[3/4] rounded-2xl cursor-pointer group mb-4`}
+    >
+      <div
+        style={{
+          transform: "translateZ(75px)",
+          transformStyle: "preserve-3d",
+        }}
+        className={`absolute inset-0 rounded-2xl bg-gradient-to-br from-card to-background border border-border shadow-xl overflow-hidden transition-all duration-300 ${isSelected ? game.glowClass : 'hover:border-primary/50'}`}
+      >
+        {/* Background Gradient */}
+        <div className="absolute inset-0 opacity-10" style={{ backgroundColor: game.color }} />
+
+        {/* Main Content */}
+        <div className="h-full flex flex-col items-center justify-center p-4 relative z-10">
+          <motion.div
+            style={{ transform: "translateZ(50px)" }}
+            className="relative w-16 h-16 sm:w-20 sm:h-20 mb-4 rounded-2xl overflow-hidden shadow-2xl"
+          >
+            <Image src={game.image || "/placeholder.svg"} alt={game.name} fill className="object-cover" />
+          </motion.div>
+
+          <motion.h3
+            style={{ transform: "translateZ(30px)" }}
+            className="text-sm font-bold text-center leading-tight mb-2"
+          >
+            {game.name}
+          </motion.h3>
+
+          <motion.div
+            style={{ transform: "translateZ(20px)" }}
+            className="flex items-center gap-1.5 bg-background/50 backdrop-blur-sm px-2 py-1 rounded-full border border-white/5"
+          >
+            <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: game.color }} />
+            <span className="text-[10px] font-mono text-muted-foreground">{game.players}</span>
+          </motion.div>
+
+          {/* Overlay Stats (Hover) */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            whileHover={{ opacity: 1 }}
+            className="absolute inset-0 bg-black/80 flex flex-col items-center justify-center gap-2 p-2 text-center backdrop-blur-sm transition-opacity"
+          >
+            <Trophy size={16} className="text-yellow-500 mb-1" />
+            <span className="text-[10px] font-bold text-white">2 Tournaments</span>
+            <span className="text-[10px] text-muted-foreground">Live Now</span>
+          </motion.div>
+        </div>
+      </div>
+    </motion.div>
   )
+}
+
+export function GameSelector({ selectedGame, onSelectGame }: GameSelectorProps) {
+  const [categoryFilter, setCategoryFilter] = useState<"all" | "shooter" | "fighting" | "sports" | "moba" | "physical">("all")
 
   const filteredGames = categoryFilter === "all" ? games : games.filter((game) => game.category === categoryFilter)
 
   return (
-    <div className="bg-card/80 backdrop-blur-md rounded-2xl p-4 sm:p-6 border border-border overflow-visible">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-        <h2 className="text-lg sm:text-xl font-bold text-foreground flex items-center gap-2">
-          <svg className="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"
-            />
-          </svg>
-          Select Your Game
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+        <h2 className="text-2xl font-bold flex items-center gap-2">
+          <Gamepad2 className="text-primary" />
+          <span className="bg-clip-text text-transparent bg-gradient-to-r from-white to-white/50">Browse Games</span>
         </h2>
-        <button
-          onClick={() => onSelectGame("all")}
-          className={`text-sm px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl font-medium transition-all duration-300 ${
-            selectedGame === "all"
-              ? "bg-primary text-primary-foreground shadow-lg shadow-primary/30"
-              : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
-          }`}
-        >
-          Show All Games
-        </button>
+
+        {/* Categories */}
+        <div className="flex flex-wrap gap-2 justify-center">
+          {[
+            { id: "all", label: "All" },
+            { id: "shooter", label: "FPS" },
+            { id: "moba", label: "MOBA" },
+            { id: "fighting", label: "Fight" },
+            { id: "sports", label: "Sports" },
+            { id: "physical", label: "IRL" },
+          ].map((cat) => (
+            <button
+              key={cat.id}
+              onClick={() => setCategoryFilter(cat.id as any)}
+              className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all ${categoryFilter === cat.id
+                  ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
+                  : "bg-secondary text-muted-foreground hover:bg-secondary/80"
+                }`}
+            >
+              {cat.label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="flex flex-wrap gap-2 mb-6">
-        {[
-          { id: "all", label: "All Games" },
-          { id: "shooter", label: "Shooters" },
-          { id: "moba", label: "MOBA" },
-          { id: "fighting", label: "Fighting" },
-          { id: "sports", label: "Sports Games" },
-          { id: "physical", label: "Physical Sports" },
-        ].map((category) => (
-          <button
-            key={category.id}
-            onClick={() => setCategoryFilter(category.id as typeof categoryFilter)}
-            className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all duration-300 ${
-              categoryFilter === category.id
-                ? "bg-primary/20 text-primary border border-primary/50"
-                : "bg-secondary/50 text-secondary-foreground hover:bg-secondary border border-border"
-            }`}
-          >
-            {category.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-2 sm:gap-4">
-        {filteredGames.map((game) => (
-          <button
+      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-4">
+        {filteredGames.slice(0, 14).map((game) => (
+          <TiltCard
             key={game.id}
+            game={game}
+            isSelected={selectedGame === game.id}
             onClick={() => onSelectGame(game.id)}
-            className={`relative p-2 sm:p-3 rounded-xl border-2 transition-all duration-500 group overflow-hidden ${game.hoverClass} ${
-              selectedGame === game.id
-                ? `${game.glowClass} border-transparent scale-105`
-                : "border-border hover:border-transparent bg-secondary/30"
-            }`}
-            style={{
-              borderColor: selectedGame === game.id ? game.color : undefined,
-            }}
-          >
-            {/* Background Glow */}
-            <div
-              className={`absolute inset-0 opacity-0 transition-opacity duration-500 ${
-                selectedGame === game.id ? "opacity-20" : "group-hover:opacity-10"
-              }`}
-              style={{ backgroundColor: game.color }}
-            />
-
-            <div className="relative text-center">
-              {/* Game Image */}
-              <div className="relative w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-2 sm:mb-3 rounded-xl overflow-hidden">
-                <Image
-                  src={game.image || "/placeholder.svg"}
-                  alt={game.name}
-                  fill
-                  className={`object-cover transition-all duration-500 ${
-                    selectedGame === game.id ? "scale-110" : "group-hover:scale-110"
-                  }`}
-                />
-                {/* Game Color Overlay */}
-                <div
-                  className={`absolute inset-0 transition-opacity duration-300 ${
-                    selectedGame === game.id ? "opacity-30" : "opacity-0 group-hover:opacity-20"
-                  }`}
-                  style={{ backgroundColor: game.color }}
-                />
-              </div>
-
-              <div className="font-bold text-foreground text-xs sm:text-sm line-clamp-2">{game.name}</div>
-
-              {/* Player Count with Live Indicator */}
-              <div className="flex items-center justify-center gap-1 sm:gap-1.5 mt-1 sm:mt-2">
-                <div className="relative">
-                  <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full" style={{ backgroundColor: game.color }} />
-                  <div
-                    className={`absolute inset-0 w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full animate-ping ${
-                      selectedGame === game.id ? "opacity-75" : "opacity-0"
-                    }`}
-                    style={{ backgroundColor: game.color }}
-                  />
-                </div>
-                <span className="text-[10px] sm:text-xs text-muted-foreground font-medium">{game.players}</span>
-              </div>
-            </div>
-          </button>
+          />
         ))}
       </div>
     </div>

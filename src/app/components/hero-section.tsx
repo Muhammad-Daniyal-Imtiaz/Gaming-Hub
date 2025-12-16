@@ -1,135 +1,85 @@
 "use client"
 
 import { GameImageCarousel } from "./game-image-carousel"
+import { motion } from "framer-motion"
+import { ArrowRight, Trophy, Users, Shield } from "lucide-react"
+import { Button } from "@/components/ui/button"
+
+const tickerItems = [
+  "🏆 Fnatic wins CS2 Major",
+  "🔥 S1mple joins Team Liquid",
+  "💎 Dragon Lore sold for $450,000",
+  "🎮 Valorant New Agent Revealed",
+  "📈 Skin Market up 12% this week",
+  "⚡ Faker hits 3000 kills in LCK",
+]
 
 export function HeroSection() {
-  const stats = [
-    { label: "Active Players", value: "125K+", icon: "users" },
-    { label: "Pro Coaches", value: "2,400+", icon: "target" },
-    { label: "Daily Trades", value: "8,500+", icon: "diamond" },
-    { label: "Tournaments", value: "340+", icon: "trophy" },
-  ]
-
-  const getIcon = (icon: string) => {
-    switch (icon) {
-      case "users":
-        return (
-          <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={1.5}
-              d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-            />
-          </svg>
-        )
-      case "target":
-        return (
-          <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={1.5}
-              d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-            />
-          </svg>
-        )
-      case "diamond":
-        return (
-          <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={1.5}
-              d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
-            />
-          </svg>
-        )
-      case "trophy":
-        return (
-          <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={1.5}
-              d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"
-            />
-          </svg>
-        )
-      default:
-        return null
-    }
-  }
-
   return (
-    <section className="relative min-h-[calc(100vh-4rem)] mt-0">
+    <section className="relative min-h-[600px] h-[70vh] flex flex-col justify-center overflow-hidden">
       <GameImageCarousel />
 
-      <div className="container mx-auto px-4 relative z-10 h-full flex flex-col justify-center py-16 pt-20">
-        <div className="text-center max-w-4xl mx-auto mb-12">
-          {/* Online Badge */}
-          <div className="inline-flex items-center gap-2 px-5 py-2.5 bg-background/40 backdrop-blur-md rounded-full mb-8 border border-primary/30">
-            <div className="relative">
-              <div className="w-2.5 h-2.5 bg-green-500 rounded-full" />
-              <div className="absolute inset-0 w-2.5 h-2.5 bg-green-500 rounded-full animate-ping" />
-            </div>
-            <span className="text-sm text-foreground font-medium">2,847 gamers online now</span>
+      <div className="container relative z-10 px-4 mx-auto flex flex-col items-center justify-center text-center h-full pt-10">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+        >
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/10 bg-black/30 backdrop-blur-md mb-6 hover:bg-black/40 transition-colors cursor-default">
+            <span className="flex h-2 w-2 rounded-full bg-green-500 animate-pulse" />
+            <span className="text-xs font-medium text-white/90">Platform Live • v2.4</span>
           </div>
 
-          {/* Main Title */}
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-foreground mb-6 text-balance leading-tight">
-            Your Ultimate{" "}
-            <span className="relative inline-block">
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-accent to-primary bg-[length:200%_auto] animate-[gradient-shift_3s_ease-in-out_infinite]">
-                Gaming Hub
-              </span>
-              {/* Glow Effect */}
-              <span className="absolute inset-0 text-transparent bg-clip-text bg-gradient-to-r from-primary via-accent to-primary blur-2xl opacity-50 bg-[length:200%_auto] animate-[gradient-shift_3s_ease-in-out_infinite]">
-                Gaming Hub
-              </span>
+          <h1 className="text-5xl md:text-7xl lg:text-8xl font-black tracking-tighter text-white mb-6 drop-shadow-2xl">
+            DOMINATE <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-purple-500 to-primary animate-gradient bg-300%">
+              THE GAME
             </span>
           </h1>
 
-          <p className="text-base sm:text-lg md:text-xl text-foreground/80 text-pretty max-w-2xl mx-auto leading-relaxed px-4">
-            Find coaches, build teams, trade skins, and compete in tournaments. All in one platform designed for
-            competitive gamers.
+          <p className="max-w-2xl mx-auto text-lg md:text-xl text-gray-300 mb-8 leading-relaxed">
+            The ultimate ecosystem for competitive gamers.
+            Find elite <span className="text-white font-bold">Coaches</span>,
+            build dream <span className="text-white font-bold">Teams</span>,
+            and trade rare <span className="text-white font-bold">Skins</span>.
           </p>
 
-          {/* CTA Buttons */}
-          <div className="flex flex-wrap justify-center gap-4 mt-8 px-4">
-            <button className="group px-6 sm:px-8 py-3 sm:py-4 bg-primary text-primary-foreground rounded-xl font-semibold text-base sm:text-lg transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-primary/40">
-              <span className="flex items-center gap-2">
-                Get Started
-                <svg
-                  className="w-5 h-5 transition-transform group-hover:translate-x-1"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                </svg>
-              </span>
-            </button>
-            <button className="px-6 sm:px-8 py-3 sm:py-4 bg-background/40 backdrop-blur-md text-foreground rounded-xl font-semibold text-base sm:text-lg border border-border hover:border-primary/50 transition-all duration-300 hover:bg-background/60">
-              Explore Features
-            </button>
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <Button size="lg" className="h-14 px-8 text-lg rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-[0_0_30px_rgba(var(--primary),0.4)] transition-all hover:scale-105">
+              Start Your Journey <ArrowRight className="ml-2 w-5 h-5" />
+            </Button>
+            <Button size="lg" variant="outline" className="h-14 px-8 text-lg rounded-2xl bg-white/5 border-white/10 hover:bg-white/10 text-white backdrop-blur-md transition-all hover:scale-105">
+              Browse Tournaments
+            </Button>
           </div>
-        </div>
+        </motion.div>
+      </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto mt-8">
-          {stats.map((stat, index) => (
-            <div
-              key={index}
-              className="group bg-background/30 backdrop-blur-md rounded-xl sm:rounded-2xl p-4 sm:p-6 text-center border border-border/50 hover:border-primary/50 transition-all duration-300 hover:bg-background/50 hover:scale-105"
-            >
-              <div className="text-primary/70 group-hover:text-primary transition-colors mb-2 sm:mb-3 flex justify-center">
-                {getIcon(stat.icon)}
-              </div>
-              <div className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground group-hover:text-primary transition-colors">
-                {stat.value}
-              </div>
-              <div className="text-xs sm:text-sm text-foreground/60">{stat.label}</div>
-            </div>
+      {/* Hero Stats / Trust Badges */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1, duration: 1 }}
+        className="absolute bottom-20 left-0 right-0 flex justify-center gap-8 md:gap-16 text-white/60 pointer-events-none"
+      >
+        <div className="flex items-center gap-2">
+          <Users className="w-5 h-5 text-primary" /> <span>500K+ Players</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <Shield className="w-5 h-5 text-green-500" /> <span>Verified Pros</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <Trophy className="w-5 h-5 text-yellow-500" /> <span>$10M+ Prize Pool</span>
+        </div>
+      </motion.div>
+
+      {/* Bottom Ticker */}
+      <div className="absolute bottom-0 left-0 right-0 bg-black/60 backdrop-blur-md border-t border-white/5 py-3 overflow-hidden">
+        <div className="flex whitespace-nowrap animate-marquee">
+          {[...tickerItems, ...tickerItems, ...tickerItems].map((item, i) => (
+            <span key={i} className="mx-8 text-sm font-medium text-gray-300 flex items-center gap-2">
+              <span className="w-1 h-1 rounded-full bg-primary" /> {item}
+            </span>
           ))}
         </div>
       </div>

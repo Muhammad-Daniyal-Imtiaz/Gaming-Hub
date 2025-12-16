@@ -11,6 +11,9 @@ import { EventsTournaments } from "./components/events-tournaments"
 import { UserProfileCard } from "./components/user-profile-card"
 import { CreatePostModal } from "./components/create-post-modal"
 import { FloatingBackground } from "./components/floating-background"
+import { DashboardSidebar } from "./components/layout/dashboard-sidebar"
+import { LiveStats } from "./components/dashboard/live-stats"
+import { motion, AnimatePresence } from "framer-motion"
 
 export type GameType =
   | "cs2"
@@ -39,72 +42,101 @@ export type GameType =
 export default function Home() {
   const [selectedGame, setSelectedGame] = useState<GameType>("all")
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [activeSection, setActiveSection] = useState<"coach" | "team" | "skins" | "events">("coach")
-
-  const tabs = [
-    { id: "coach", label: "Coach Marketplace" },
-    { id: "team", label: "Team Finder" },
-    { id: "skins", label: "Skin Trading" },
-    { id: "events", label: "Events & Tournaments" },
-  ]
+  const [activeSection, setActiveSection] = useState<string>("coach")
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
   return (
-    <div className="min-h-screen bg-background relative overflow-x-hidden">
+    <div className="min-h-screen bg-background relative overflow-x-hidden selection:bg-primary/30">
       <FloatingBackground />
 
-      <Navbar activeSection={activeSection} setActiveSection={setActiveSection} />
+      <Navbar
+        activeSection={activeSection}
+        setActiveSection={setActiveSection}
+        isMobileMenuOpen={isMobileMenuOpen}
+        setIsMobileMenuOpen={setIsMobileMenuOpen}
+      />
 
-      <main className="relative z-10">
-        <HeroSection />
+      <DashboardSidebar
+        activeSection={activeSection}
+        setActiveSection={setActiveSection}
+        isCollapsed={isSidebarCollapsed}
+        setIsCollapsed={setIsSidebarCollapsed}
+      />
 
-        <section className="relative z-20 -mt-8">
-          <div className="container mx-auto px-4 py-8">
-            <GameSelector selectedGame={selectedGame} onSelectGame={setSelectedGame} />
+      <main
+        className={`relative z-10 pt-20 pb-10 px-4 sm:px-6 transition-all duration-300 ease-[cubic-bezier(0.25,0.8,0.25,1)] ${isSidebarCollapsed ? 'md:ml-20' : 'md:ml-[280px]'
+          }`}
+      >
+        <div className="max-w-[1600px] mx-auto space-y-8">
 
-            {/* Dashboard Tabs */}
-            <div className="flex flex-wrap gap-2 mb-8 mt-8">
-              {tabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveSection(tab.id as typeof activeSection)}
-                  className={`px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg font-medium transition-all duration-300 text-sm sm:text-base ${
-                    activeSection === tab.id
-                      ? "bg-primary text-primary-foreground shadow-lg shadow-primary/30"
-                      : "bg-card text-card-foreground hover:bg-secondary border border-border"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
+          {/* Top Section: Hero & Stats */}
+          <div className="space-y-6">
+            <div className="rounded-3xl overflow-hidden shadow-2xl border border-border/50">
+              <HeroSection />
+            </div>
+            <LiveStats />
+          </div>
+
+          <GameSelector selectedGame={selectedGame} onSelectGame={setSelectedGame} />
+
+          {/* Main Dashboard Grid */}
+          <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
+
+            {/* Content Area */}
+            <div className="xl:col-span-3 space-y-6">
+              {/* Dynamic Content Rendering with Animations could be added here */}
+              <div className="bg-card/30 backdrop-blur-sm rounded-3xl border border-border/50 p-1 min-h-[500px]">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeSection}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    {activeSection === "coach" && <CoachMarketplace selectedGame={selectedGame} />}
+                    {activeSection === "team" && <TeamFinder selectedGame={selectedGame} />}
+                    {activeSection === "skins" && <SkinTrading selectedGame={selectedGame} />}
+                    {activeSection === "events" && <EventsTournaments selectedGame={selectedGame} />}
+                    {activeSection === "dashboard" && (
+                      <div className="flex flex-col items-center justify-center p-20 text-muted-foreground">
+                        <h2 className="text-2xl font-bold mb-4">Dashboard Overview</h2>
+                        <p>Welcome to your personal gaming command center.</p>
+                      </div>
+                    )}
+                  </motion.div>
+                </AnimatePresence>
+              </div>
             </div>
 
-            {/* Main Content Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-              {/* Main Section - 3 columns */}
-              <div className="lg:col-span-3 space-y-8">
-                {activeSection === "coach" && <CoachMarketplace selectedGame={selectedGame} />}
-                {activeSection === "team" && <TeamFinder selectedGame={selectedGame} />}
-                {activeSection === "skins" && <SkinTrading selectedGame={selectedGame} />}
-                {activeSection === "events" && <EventsTournaments selectedGame={selectedGame} />}
-              </div>
+            {/* Right Sidebar Area (Profile & Widgets) */}
+            <div className="space-y-6 sticky top-24 h-fit">
+              <UserProfileCard />
 
-              {/* Sidebar - 1 column */}
-              <div className="space-y-6">
-                <UserProfileCard />
+              {/* Promo / Ad Placeholder */}
+              <div className="rounded-2xl bg-gradient-to-br from-primary/20 to-purple-500/20 border border-primary/20 p-6 relative overflow-hidden group hover:scale-[1.02] transition-transform shadow-lg">
+                <div className="absolute inset-0 bg-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                <h3 className="font-bold text-lg mb-2 relative z-10">Pro Coaching</h3>
+                <p className="text-sm text-muted-foreground mb-4 relative z-10">Get 1-on-1 sessions with top players from your favorite teams.</p>
+                <button className="w-full py-2 bg-primary text-primary-foreground rounded-xl font-bold hover:shadow-lg hover:shadow-primary/50 transition-all relative z-10">
+                  Book Now
+                </button>
               </div>
             </div>
           </div>
-        </section>
+        </div>
       </main>
 
       {/* Floating Create Post Button */}
       <button
         onClick={() => setIsModalOpen(true)}
-        className="fixed bottom-6 right-6 w-14 h-14 bg-primary rounded-full flex items-center justify-center shadow-lg shadow-primary/40 hover:scale-110 transition-transform z-50"
+        className="fixed bottom-8 right-8 w-16 h-16 bg-primary text-primary-foreground rounded-full flex items-center justify-center shadow-[0_0_30px_rgba(var(--primary),0.5)] hover:scale-110 hover:rotate-90 transition-all duration-300 z-50 group"
         aria-label="Create new post"
       >
-        <svg className="w-6 h-6 text-primary-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+        <div className="absolute inset-0 rounded-full border-2 border-white/20 animate-ping opacity-20" />
+        <svg className="w-8 h-8 group-hover:rotate-90 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
         </svg>
       </button>
 
