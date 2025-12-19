@@ -65,17 +65,14 @@ export function DashboardSidebar({
             transition={{ duration: 0.3, type: "spring", stiffness: 100 }}
             className="fixed left-0 top-16 bottom-0 z-40 bg-card/80 backdrop-blur-xl border-r border-border shadow-2xl overflow-hidden hidden md:flex flex-col"
         >
-            {/* Toggle Button */}
-            <div className="absolute -right-3 top-6 z-50">
-                <Button
-                    variant="secondary"
-                    size="icon"
-                    className="h-6 w-6 rounded-full border border-border bg-card shadow-md hover:bg-primary hover:text-primary-foreground transition-colors"
-                    onClick={() => setIsCollapsed(!isCollapsed)}
-                >
-                    {isCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
-                </Button>
-            </div>
+            {/* Toggle Button - Enhanced Visibility */}
+            <button
+                onClick={() => setIsCollapsed(!isCollapsed)}
+                className="absolute -right-4 top-8 z-50 flex items-center justify-center w-8 h-8 rounded-full bg-primary text-primary-foreground shadow-[0_0_15px_rgba(var(--primary),0.5)] hover:scale-110 hover:shadow-[0_0_25px_rgba(var(--primary),0.8)] transition-all duration-300 border-2 border-background"
+                aria-label="Toggle Sidebar"
+            >
+                {isCollapsed ? <ChevronRight size={18} strokeWidth={3} /> : <ChevronLeft size={18} strokeWidth={3} />}
+            </button>
 
             <div className="flex-1 overflow-y-auto py-6 px-3 scrollbar-hide">
                 {/* Main Menu */}
@@ -90,8 +87,8 @@ export function DashboardSidebar({
                             key={item.id}
                             onClick={() => setActiveSection(item.id)}
                             className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 group relative overflow-hidden ${activeSection === item.id
-                                    ? "bg-primary/10 text-primary border border-primary/20"
-                                    : "hover:bg-secondary text-muted-foreground hover:text-foreground"
+                                ? "bg-primary/10 text-primary border border-primary/20"
+                                : "hover:bg-secondary text-muted-foreground hover:text-foreground"
                                 }`}
                         >
                             {activeSection === item.id && (

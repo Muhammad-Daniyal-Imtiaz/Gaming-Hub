@@ -3,8 +3,8 @@
 import { useState } from "react"
 import type { GameType } from "@/app/page"
 import { Button } from "@/components/ui/button"
-import { motion, AnimatePresence } from "framer-motion"
-import { Star, Play, Calendar, Video, Clock, Globe } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
+import { Star, Play, Calendar, Video, Clock, Globe, Shield, Zap, Medal, ChevronRight } from "lucide-react"
 
 interface CoachMarketplaceProps {
   selectedGame: GameType
@@ -13,172 +13,205 @@ interface CoachMarketplaceProps {
 const coaches = [
   {
     id: 1,
-    name: "ProSniper",
+    name: "Alex 'Vortex' K.",
     game: "cs2",
     rank: "Global Elite",
-    rating: 4.9,
-    reviews: 342,
-    hourlyRate: 25,
-    available: true,
-    speciality: "AWP Training",
-    avatar: "PS",
-    languages: ["English", "Spanish"],
-    experience: "5+ years",
-    video: "/previews/sniper.mp4"
+    rating: 5.0,
+    reviews: 128,
+    hourlyRate: 65,
+    speciality: "AWP Specialist",
+    languages: ["EN", "RU"],
+    experience: "7 Years",
+    image: "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&q=80&w=2670&ixlib=rb-4.0.3",
+    verified: true,
+    team: "Ex-Navi Junior"
   },
   {
     id: 2,
-    name: "TacticalMind",
+    name: "Sarah 'Valkyrie'",
     game: "valorant",
-    rank: "Radiant",
+    rank: "Radiant #42",
+    rating: 4.9,
+    reviews: 312,
+    hourlyRate: 80,
+    speciality: "IGL / Macro",
+    languages: ["EN", "ES"],
+    experience: "4 Years",
+    image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=2574&ixlib=rb-4.0.3",
+    verified: true,
+    team: "Cloud9 White"
+  },
+  {
+    id: 3,
+    name: "David 'ApexPred'",
+    game: "apex",
+    rank: "Predator",
     rating: 4.8,
-    reviews: 289,
-    hourlyRate: 30,
-    available: true,
-    speciality: "IGL Coaching",
-    avatar: "TM",
-    languages: ["English"],
-    experience: "4+ years",
-    video: "/previews/tactical.mp4"
+    reviews: 89,
+    hourlyRate: 45,
+    speciality: "Movement King",
+    languages: ["EN", "DE"],
+    experience: "5 Years",
+    image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=2574&ixlib=rb-4.0.3",
+    verified: false,
+    team: "Freelance"
   },
   {
     id: 4,
-    name: "HeadshotMaster",
-    game: "cs2",
-    rank: "Faceit 10",
-    rating: 4.9,
-    reviews: 418,
-    hourlyRate: 28,
-    available: true,
-    speciality: "Aim Training",
-    avatar: "HM",
-    languages: ["English", "Russian"],
-    experience: "6+ years",
-    video: "/previews/aim.mp4"
-  },
-  {
-    id: 5,
-    name: "AgentPro",
-    game: "valorant",
-    rank: "Immortal 3",
-    rating: 4.6,
-    reviews: 201,
-    hourlyRate: 22,
-    available: true,
-    speciality: "Agent Mastery",
-    avatar: "AP",
-    languages: ["English", "German"],
-    experience: "3+ years",
-    video: "/previews/agent.mp4"
-  },
-]
-
-const testimonials = [
-  { id: 1, text: "Went from Silver to Global in 3 months! Best coaching ever.", user: "NoobMaster69", coach: "ProSniper" },
-  { id: 2, text: "TacticalMind taught me how to actually lead my team.", user: "IGL_wannabe", coach: "TacticalMind" },
-  { id: 3, text: "Insane aim routine. Worth every penny.", user: "AimerGod", coach: "HeadshotMaster" },
+    name: "Lee 'Faker' J.",
+    game: "lol",
+    rank: "Challenger",
+    rating: 5.0,
+    reviews: 999,
+    hourlyRate: 500,
+    speciality: "Mid Lane God",
+    languages: ["KR", "EN"],
+    experience: "10 Years",
+    image: "https://images.unsplash.com/photo-1566492031773-4f4e44671857?auto=format&fit=crop&q=80&w=2574&ixlib=rb-4.0.3",
+    verified: true,
+    team: "T1"
+  }
 ]
 
 export function CoachMarketplace({ selectedGame }: CoachMarketplaceProps) {
   const [selectedCoachId, setSelectedCoachId] = useState<number | null>(null)
 
-  const filteredCoaches = selectedGame === "all" ? coaches : coaches.filter((c) => c.game === selectedGame)
+  // Filtering logic
+  const filtered = selectedGame === 'all'
+    ? coaches
+    : coaches.filter(c => c.game === selectedGame)
 
   return (
-    <div className="space-y-12">
-      {/* Introduction */}
-      <div className="text-center space-y-4">
-        <h2 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-purple-500">
-          Elite Coaching
-        </h2>
-        <p className="text-muted-foreground max-w-2xl mx-auto">
-          Book sessions with verified professional players. Review gameplay, learn tactics, and master your mechanics.
-        </p>
+    <div className="space-y-10 animate-in fade-in duration-700">
+
+      {/* Premium Header */}
+      <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-violet-900/50 via-purple-900/50 to-background border border-border p-10 flex flex-col md:flex-row items-center justify-between gap-8 isolate">
+        <div className="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-20 -z-10" />
+        <div className="absolute top-0 right-0 p-20 bg-purple-500/20 rounded-full blur-[100px] -z-10" />
+
+        <div className="space-y-4 max-w-2xl">
+          <Badge variant="outline" className="bg-purple-500/10 text-purple-400 border-purple-500/20 backdrop-blur-md px-3 py-1">
+            <Zap className="w-3 h-3 mr-2 fill-current" /> ELITE COACHING
+          </Badge>
+          <h1 className="text-4xl md:text-6xl font-black italic tracking-tighter text-white">
+            MASTER YOUR <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">CRAFT</span>
+          </h1>
+          <p className="text-lg text-muted-foreground leading-relaxed">
+            Don't just play. Dominate. Book 1-on-1 sessions with verified pros from top tier organizations.
+          </p>
+          <div className="flex flex-wrap gap-4 pt-4">
+            <Button size="lg" className="h-14 px-8 text-lg font-bold bg-white text-black hover:bg-gray-200">
+              Find a Coach <ChevronRight className="ml-2 w-5 h-5" />
+            </Button>
+            <Button size="lg" variant="outline" className="h-14 px-8 text-lg border-white/20 text-white hover:bg-white/10">
+              Become a Coach
+            </Button>
+          </div>
+        </div>
+
+        {/* Hero Stat */}
+        <div className="hidden md:block">
+          <div className="flex gap-8">
+            <div className="text-center">
+              <div className="text-4xl font-black text-white mb-1">500+</div>
+              <div className="text-sm text-muted-foreground uppercase tracking-wider">Verified Pros</div>
+            </div>
+            <div className="text-center">
+              <div className="text-4xl font-black text-green-400 mb-1">98%</div>
+              <div className="text-sm text-muted-foreground uppercase tracking-wider">Satisfaction</div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* Featured Testimonials */}
-      <div className="relative overflow-hidden py-4">
-        <div className="flex gap-4 animate-marquee hover:pause">
-          {[...testimonials, ...testimonials].map((t, i) => (
-            <div key={i} className="flex-shrink-0 w-80 bg-secondary/30 backdrop-blur-md p-4 rounded-xl border border-border/50">
-              <div className="flex gap-1 text-yellow-500 mb-2">
-                {[1, 2, 3, 4, 5].map(star => <Star key={star} size={12} fill="currentColor" />)}
+      {/* Recommended Coaches Grid */}
+      <div>
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-2xl font-bold flex items-center gap-2">
+            <Medal className="text-yellow-500" />
+            Featured Mentors
+          </h3>
+          <Button variant="ghost" className="text-muted-foreground hover:text-foreground">View All</Button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {filtered.map((coach) => (
+            <div
+              key={coach.id}
+              className="group relative bg-card rounded-[2rem] border border-border overflow-hidden hover:border-purple-500/50 transition-all duration-300 hover:shadow-2xl hover:shadow-purple-900/20"
+              onMouseEnter={() => setSelectedCoachId(coach.id)}
+              onMouseLeave={() => setSelectedCoachId(null)}
+            >
+              {/* Image Header */}
+              <div className="h-64 relative overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent z-10" />
+                <img
+                  src={coach.image}
+                  alt={coach.name}
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                />
+
+                <div className="absolute top-4 right-4 z-20">
+                  <div className="bg-background/60 backdrop-blur-md border border-white/10 rounded-full px-4 py-1.5 flex items-center gap-1 shadow-lg">
+                    <span className="font-bold text-foreground">${coach.hourlyRate}</span>
+                    <span className="text-[10px] uppercase text-muted-foreground">/hr</span>
+                  </div>
+                </div>
+
+                <div className="absolute top-4 left-4 z-20">
+                  {coach.verified && (
+                    <div className="bg-blue-500/20 backdrop-blur-md border border-blue-500/30 text-blue-400 rounded-full p-2" title="Verified Pro">
+                      <Shield className="w-4 h-4 fill-current" />
+                    </div>
+                  )}
+                </div>
+
+                {/* Video Preview Overlay */}
+                <div className={`absolute inset-0 bg-black/40 z-10 flex items-center justify-center backdrop-blur-sm transition-opacity duration-300 ${selectedCoachId === coach.id ? 'opacity-100' : 'opacity-0'}`}>
+                  <Button size="icon" className="w-16 h-16 rounded-full bg-white text-black hover:scale-110 hover:bg-white transition-all shadow-[0_0_30px_rgba(255,255,255,0.3)]">
+                    <Play className="w-6 h-6 ml-1 fill-current" />
+                  </Button>
+                </div>
               </div>
-              <p className="text-sm italic text-foreground mb-3">"{t.text}"</p>
-              <div className="flex justify-between items-center text-xs">
-                <span className="font-bold">{t.user}</span>
-                <span className="text-muted-foreground">trained by {t.coach}</span>
+
+              {/* Body */}
+              <div className="p-6 relative z-20 -mt-12">
+                <div className="flex items-end justify-between mb-4">
+                  <div>
+                    <h3 className="text-xl font-bold text-white mb-1 group-hover:text-purple-400 transition-colors">{coach.name}</h3>
+                    <p className="text-sm text-gray-400 font-medium">{coach.team}</p>
+                  </div>
+                  <div className="flex flex-col items-end">
+                    <div className="flex items-center gap-1 text-yellow-500 font-bold bg-yellow-500/10 px-2 py-0.5 rounded-lg border border-yellow-500/20">
+                      <Star className="w-3 h-3 fill-current" /> {coach.rating}
+                    </div>
+                    <span className="text-[10px] text-muted-foreground mt-1">{coach.reviews} reviews</span>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="flex flex-wrap gap-2">
+                    <Badge variant="secondary" className="bg-secondary/50 hover:bg-secondary">
+                      {coach.game.toUpperCase()}
+                    </Badge>
+                    <Badge variant="secondary" className="bg-secondary/50 hover:bg-secondary">
+                      {coach.languages.join(", ")}
+                    </Badge>
+                    <Badge variant="outline" className="border-border text-muted-foreground">
+                      {coach.experience} Exp
+                    </Badge>
+                  </div>
+
+                  <div className="pt-2">
+                    <Button className="w-full font-bold h-12 shadow-lg shadow-purple-900/20 group-hover:bg-purple-600 group-hover:text-white transition-all">
+                      Book Session
+                    </Button>
+                  </div>
+                </div>
               </div>
             </div>
           ))}
         </div>
-      </div>
-
-      {/* Coach Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {filteredCoaches.map((coach) => (
-          <div
-            key={coach.id}
-            className="group relative bg-card rounded-3xl border border-border hover:border-primary/50 transition-all duration-300 overflow-hidden hover:shadow-[0_0_30px_rgba(var(--primary),0.15)]"
-            onMouseEnter={() => setSelectedCoachId(coach.id)}
-            onMouseLeave={() => setSelectedCoachId(null)}
-          >
-            {/* Video Preview Placeholder */}
-            <div className="h-48 bg-black/50 relative overflow-hidden">
-              {/* In a real app, we would play video on hover here */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent z-10" />
-              <div className={`absolute inset-0 transition-opacity duration-500 bg-[url('https://placehold.co/400x300/1a1a1a/FFF.png?text=Gameplay+Preview')] bg-cover bg-center ${selectedCoachId === coach.id ? 'scale-110 opacity-50' : 'opacity-100'}`} />
-
-              <div className="absolute bottom-4 left-4 z-20">
-                <h3 className="font-bold text-white text-lg">{coach.name}</h3>
-                <p className="text-white/80 text-xs flex items-center gap-1">
-                  <Video size={12} /> {coach.speciality}
-                </p>
-              </div>
-
-              <div className="absolute top-4 right-4 z-20">
-                <span className="px-2 py-1 bg-white/10 backdrop-blur-md text-white text-xs font-bold rounded-lg border border-white/20">
-                  ${coach.hourlyRate}/h
-                </span>
-              </div>
-
-              {/* Play Button Overlay */}
-              <div className={`absolute inset-0 flex items-center justify-center z-20 transition-opacity duration-300 ${selectedCoachId === coach.id ? 'opacity-100' : 'opacity-0'}`}>
-                <div className="w-12 h-12 rounded-full bg-primary/90 flex items-center justify-center text-white shadow-lg scale-0 group-hover:scale-100 transition-transform duration-300 delay-100">
-                  <Play size={20} fill="currentColor" className="ml-1" />
-                </div>
-              </div>
-            </div>
-
-            {/* Content */}
-            <div className="p-5 space-y-4">
-              <div className="flex justify-between items-center text-sm">
-                <span className="flex items-center gap-1 text-yellow-500 font-bold">
-                  <Star size={14} fill="currentColor" /> {coach.rating} <span className="text-muted-foreground font-normal">({coach.reviews})</span>
-                </span>
-                <span className="text-xs text-muted-foreground bg-secondary/50 px-2 py-1 rounded">
-                  {coach.game.toUpperCase()}
-                </span>
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span className="flex items-center gap-1"><Clock size={12} /> {coach.experience} exp</span>
-                  <span className="flex items-center gap-1"><Globe size={12} /> {coach.languages[0]}</span>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <Button className="w-full font-bold group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-                  <Calendar className="w-4 h-4 mr-2" /> Book Now
-                </Button>
-                <Button variant="outline" className="w-full text-xs h-8">
-                  View Profile
-                </Button>
-              </div>
-            </div>
-          </div>
-        ))}
       </div>
     </div>
   )

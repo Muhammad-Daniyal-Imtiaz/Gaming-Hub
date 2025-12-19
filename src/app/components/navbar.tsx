@@ -1,11 +1,22 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { Search, Menu, X, Globe, User } from "lucide-react"
+import { Search, Menu, X, Globe, User, LogOut, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { RoleSwitcher } from "@/app/components/dashboard/role-switcher"
 import { NotificationCenter } from "@/app/components/notifications/notification-center"
+import { createClient } from "@/lib/supabase/client"
+import { useRouter } from "next/navigation"
+import Link from 'next/link'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 
 interface NavbarProps {
   activeSection: string
@@ -16,6 +27,33 @@ interface NavbarProps {
 
 export function Navbar({ activeSection, setActiveSection, isMobileMenuOpen, setIsMobileMenuOpen }: NavbarProps) {
   const [isSearchFocused, setIsSearchFocused] = useState(false)
+  const [user, setUser] = useState<any>(null)
+  const [loading, setLoading] = useState(true)
+  const router = useRouter()
+  const supabase = createClient()
+
+  useEffect(() => {
+    const getUser = async () => {
+      const { data: { user } } = await supabase.auth.getUser()
+      setUser(user)
+      setLoading(false)
+    }
+
+    getUser()
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null)
+      setLoading(false)
+    })
+
+    return () => subscription.unsubscribe()
+  }, [])
+
+  const handleSignOut = async () => {
+    await supabase.auth.signOut()
+    router.refresh()
+    router.push('/')
+  }
 
   return (
     <motion.nav
@@ -28,7 +66,7 @@ export function Navbar({ activeSection, setActiveSection, isMobileMenuOpen, setI
         {/* Left: Logo & Search */}
         <div className="flex items-center gap-6 lg:gap-8 flex-1">
           {/* Logo */}
-          <div className="flex items-center gap-3 shrink-0">
+          <Link href="/" className="flex items-center gap-3 shrink-0 cursor-pointer">
             <motion.div
               whileHover={{ rotate: 10, scale: 1.1 }}
               className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center shadow-lg shadow-primary/20"
@@ -39,7 +77,7 @@ export function Navbar({ activeSection, setActiveSection, isMobileMenuOpen, setI
               <h1 className="font-bold text-lg leading-none tracking-tight">GamerConnect</h1>
               <p className="text-[10px] text-muted-foreground font-medium tracking-widest uppercase">Premium Hub</p>
             </div>
-          </div>
+          </Link>
 
           {/* Search Bar */}
           <div className={`hidden md:flex relative transition-all duration-300 ${isSearchFocused ? 'flex-[0.6]' : 'w-64'}`}>
@@ -92,11 +130,55 @@ export function Navbar({ activeSection, setActiveSection, isMobileMenuOpen, setI
 
           <NotificationCenter />
 
-          <Button variant="ghost" className="p-0 rounded-full w-10 h-10 border border-border/50 overflow-hidden hover:ring-2 hover:ring-primary/20 transition-all">
-            <div className="w-full h-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center">
-              <User className="text-white w-5 h-5" />
+          {loading ? (
+            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+          ) : user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="p-0 rounded-full w-10 h-10 border border-border/50 overflow-hidden hover:ring-2 hover:ring-primary/20 transition-all cursor-pointer">
+                  {user.user_metadata?.avatar_url ? (
+                    <img
+                      src={user.user_metadata.avatar_url}
+                      alt="Avatar"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center">
+                      <span className="text-white font-medium text-xs">
+                        {user.email?.slice(0, 2).toUpperCase()}
+                      </span>
+                    </div>
+                  )}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="w-56" align="end" forceMount>
+                <DropdownMenuLabel className="font-normal">
+                  <div className="flex flex-col space-y-1">
+                    <p className="text-sm font-medium leading-none">{user.user_metadata?.full_name || 'Gamer'}</p>
+                    <p className="text-xs leading-none text-muted-foreground">
+                      {user.email}
+                    </p>
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem>
+                  <User className="mr-2 h-4 w-4" /> Profile
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={handleSignOut} className="text-red-500 focus:text-red-500 focus:bg-red-100 dark:focus:bg-red-900/10">
+                  <LogOut className="mr-2 h-4 w-4" /> Log out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <div className="flex gap-2">
+              <Link href="/auth/signin">
+                <Button variant="outline" size="sm" className="hidden sm:flex">Sign In</Button>
+              </Link>
+              <Link href="/auth/signup">
+                <Button size="sm" className="bg-primary hover:bg-primary/90 text-white">Join</Button>
+              </Link>
             </div>
-          </Button>
+          )}
 
           {/* Mobile Menu Toggle */}
           <button
